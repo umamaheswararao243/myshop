@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b35">
+  <title>Kirana Pro — Shop Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">K<span>+</span></div>
+      <p class="eyebrow">KIRANA PRO</p>
+      <h1 data-i18n="welcome">Your shop, under control.</h1>
+      <p class="muted" data-i18n="loginHint">Sign in to manage products, billing and customer credit.</p>
+      <form id="authForm">
+        <label data-i18n="email">Email</label>
+        <input id="authEmail" type="email" autocomplete="username" required placeholder="you@example.com">
+        <label data-i18n="password">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters">
+        <button class="btn btn-primary btn-full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <button class="text-button" id="toggleAuth">New here? Create shop account</button>
+      <p class="tiny muted">Your shop data is private to your signed-in account.</p>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row"><div class="brand-mark small">K<span>+</span></div><div><strong>Kirana Pro</strong><small>SHOP MANAGEMENT</small></div></div>
+      <div class="shop-chip"><span class="online-dot"></span><span data-i18n="workspace">Your workspace</span></div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="dashboard"><span>▦</span><span data-i18n="dashboard">Dashboard</span></button>
+        <button class="nav-item" data-page="billing"><span>＋</span><span data-i18n="newBill">New bill</span></button>
+        <button class="nav-item" data-page="products"><span>▤</span><span data-i18n="products">Products</span></button>
+        <button class="nav-item" data-page="customers"><span>♙</span><span data-i18n="customers">Customers</span></button>
+        <button class="nav-item" data-page="bills"><span>▧</span><span data-i18n="bills">Bills & payments</span></button>
+        <button class="nav-item" data-page="reports"><span>◷</span><span data-i18n="reports">Reports</span></button>
+        <button class="nav-item" data-page="settings"><span>⚙</span><span data-i18n="settings">Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span>✓</span><div><b data-i18n="secureData">Secure shop data</b><small>Firebase protected workspace</small></div></div>
+        <button id="signOut" class="nav-item signout"><span>↪</span><span data-i18n="signOut">Sign out</span></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu">☰</button>
+        <div><p class="eyebrow" id="todayLabel">TODAY</p><h1 id="pageHeading">Dashboard</h1></div>
+        <div class="top-actions">
+          <select id="languageSelect" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option></select>
+          <div class="avatar" id="userAvatar">K</div>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-row"><div><h2 data-i18n="overview">Business overview</h2><p class="muted" data-i18n="overviewHint">Here is what is happening in your shop today.</p></div><button class="btn btn-primary" data-goto="billing">＋ <span data-i18n="createBill">Create bill</span></button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span data-i18n="todaysSales">Today's sales</span><span class="stat-icon blue">₹</span></div><strong id="statSales">₹0.00</strong><small data-i18n="billedValue">Total billed value</small></article>
+          <article class="stat-card"><div class="stat-top"><span data-i18n="collected">Collected</span><span class="stat-icon green">↙</span></div><strong id="statCollected">₹0.00</strong><small data-i18n="paymentsReceived">Payments received</small></article>
+          <article class="stat-card"><div class="stat-top"><span data-i18n="outstanding">Outstanding</span><span class="stat-icon orange">!</span></div><strong id="statOutstanding">₹0.00</strong><small data-i18n="customerCredit">Customer credit balance</small></article>
+          <article class="stat-card"><div class="stat-top"><span data-i18n="lowStock">Low stock</span><span class="stat-icon purple">▤</span></div><strong id="statLowStock">0</strong><small data-i18n="itemsNeedRestock">Items need restocking</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><div><h3 data-i18n="recentBills">Recent bills</h3><p class="muted" data-i18n="latestTransactions">Latest shop transactions</p></div><button class="btn btn-light btn-sm" data-goto="bills" data-i18n="viewAll">View all</button></div><div class="table-wrap"><table><thead><tr><th data-i18n="billNo">BILL NO.</th><th data-i18n="customer">CUSTOMER</th><th data-i18n="date">DATE</th><th data-i18n="amount">AMOUNT</th><th data-i18n="status">STATUS</th></tr></thead><tbody id="recentBills"></tbody></table></div></article>
+          <article class="panel"><div class="panel-heading"><div><h3 data-i18n="stockWatch">Stock watch</h3><p class="muted" data-i18n="stockWatchHint">Products running low</p></div></div><div id="lowStockList" class="stock-list"></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-products">
+        <div class="section-head"><div><h2 data-i18n="inventory">Inventory</h2><p class="muted" data-i18n="inventoryHint">Manage products, selling prices and stock.</p></div><button class="btn btn-primary" id="addProductBtn">＋ <span data-i18n="addProduct">Add product</span></button></div>
+        <article class="panel"><div class="toolbar"><input id="productSearch" class="search" placeholder="Search product name or barcode…"><span class="muted" id="productCount">0 products</span></div><div class="table-wrap"><table><thead><tr><th data-i18n="product">PRODUCT</th><th data-i18n="sku">SKU / BARCODE</th><th data-i18n="buyPrice">BUY PRICE</th><th data-i18n="sellPrice">SELL PRICE</th><th data-i18n="stock">STOCK</th><th data-i18n="action">ACTION</th></tr></thead><tbody id="productsTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-customers">
+        <div class="section-head"><div><h2 data-i18n="customerBook">Customer book</h2><p class="muted" data-i18n="customerBookHint">Contact details, consent and credit balances.</p></div><button class="btn btn-primary" id="addCustomerBtn">＋ <span data-i18n="addCustomer">Add customer</span></button></div>
+        <article class="panel"><div class="toolbar"><input id="customerSearch" class="search" placeholder="Search customer or phone…"></div><div class="table-wrap"><table><thead><tr><th data-i18n="customer">CUSTOMER</th><th data-i18n="phone">PHONE</th><th data-i18n="balance">BALANCE</th><th>WHATSAPP / SMS</th><th data-i18n="action">ACTION</th></tr></thead><tbody id="customersTable"></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-billing">
+        <div class="section-head"><div><h2 data-i18n="checkout">Checkout</h2><p class="muted" data-i18n="checkoutHint">Create a bill and record the payment.</p></div><span class="pill pill-green">● <span data-i18n="liveInventory">Live inventory</span></span></div>
+        <div class="billing-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><h3 data-i18n="selectProducts">Select products</h3><p class="muted" data-i18n="selectProductsHint">Tap a product to add it to the cart.</p></div></div>
+            <input id="billProductSearch" class="search" placeholder="Search products…">
+            <div id="billProductGrid" class="bill-product-grid"></div>
+          </article>
+          <article class="panel cart-panel">
+            <h3 data-i18n="currentBill">Current bill</h3>
+            <label data-i18n="customer">Customer</label><select id="billCustomerSelect"><option value="">Walk-in customer</option></select>
+            <div id="cartItems" class="cart-items"><div class="empty-state">Your cart is empty</div></div>
+            <div class="bill-summary"><div><span data-i18n="subtotal">Subtotal</span><b id="cartSubtotal">₹0.00</b></div><div><span data-i18n="discount">Discount</span><input id="billDiscount" type="number" min="0" value="0"></div><div class="grand-total"><span data-i18n="total">Total</span><strong id="cartTotal">₹0.00</strong></div></div>
+            <label data-i18n="amountReceived">Amount received</label><input id="amountPaid" type="number" min="0" step="0.01" value="0">
+            <div class="due-line"><span data-i18n="balanceDue">Balance due</span><strong id="balanceDue">₹0.00</strong></div>
+            <button class="btn btn-primary btn-full" id="completeSale" disabled data-i18n="completeSale">Complete sale</button>
+            <p class="tiny muted" data-i18n="billNote">Stock and bill are saved securely in Firebase.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="section-head"><div><h2 data-i18n="reports">Reports</h2><p class="muted" data-i18n="reportsHint">Sales and collection summary.</p></div><button class="btn btn-light" id="exportCsv">↓ Export CSV</button></div>
+        <div class="stats-grid"><article class="stat-card"><span data-i18n="allTimeSales">All-time sales</span><strong id="reportSales">₹0.00</strong></article><article class="stat-card"><span data-i18n="allTimeCollected">All-time collected</span><strong id="reportCollected">₹0.00</strong></article><article class="stat-card"><span data-i18n="allTimeDue">Total due</span><strong id="reportDue">₹0.00</strong></article><article class="stat-card"><span data-i18n="estimatedGrossProfit">Estimated gross profit</span><strong id="reportProfit">₹0.00</strong></article></div>
+        <article class="panel"><h3 data-i18n="dailySales">Daily sales</h3><div id="dailyReport" class="daily-report"></div></article>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="section-head"><div><h2 data-i18n="settings">Settings</h2><p class="muted" data-i18n="settingsHint">Shop profile and reminder preferences.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel"><h3 data-i18n="shopProfile">Shop profile</h3><label data-i18n="shopName">Shop name</label><input id="shopName" placeholder="My Kirana Store"><label data-i18n="shopPhone">Shop phone</label><input id="shopPhone" placeholder="+91…"><label data-i18n="shopAddress">Address</label><textarea id="shopAddress" rows="3"></textarea><button class="btn btn-primary" id="saveSettings" data-i18n="saveSettings">Save settings</button></article>
+          <article class="panel"><h3 data-i18n="reminderSettings">Reminder settings</h3><div class="info-box">⏰ <span data-i18n="reminderInfo">The backend checks overdue unpaid bills daily at 9:00 AM (Asia/Kolkata). First reminder starts on day 5.</span></div><label data-i18n="channels">Channels</label><p class="muted">WhatsApp Cloud API + SMS provider</p><label data-i18n="reminderTime">Schedule</label><p class="strong">Every day · 09:00 AM · Asia/Kolkata</p><p class="tiny muted">Configure provider credentials in Firebase Functions secrets. Never paste API tokens here.</p></article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog" class="modal">
+    <form id="productModalForm" method="dialog">
+      <div class="modal-head"><h3 id="productModalTitle">Add product</h3><button type="button" class="icon-btn" data-close="productDialog">×</button></div>
+      <input type="hidden" id="editProductId">
+      <label>Product name</label><input id="modalProductName" required>
+      <div class="form-two"><div><label>SKU / Barcode</label><input id="modalProductSku"></div><div><label>Unit</label><select id="modalProductUnit"><option>pcs</option><option>kg</option><option>g</option><option>litre</option><option>packet</option><option>box</option></select></div></div>
+      <div class="form-two"><div><label>Purchase price (₹)</label><input id="modalBuyPrice" type="number" min="0" step=".01" required></div><div><label>Selling price (₹)</label><input id="modalSellPrice" type="number" min=".01" step=".01" required></div></div>
+      <div class="form-two"><div><label>Stock quantity</label><input id="modalStock" type="number" min="0" step="any" required></div><div><label>Low-stock threshold</label><input id="modalLowStock" type="number" min="0" value="5"></div></div>
+      <div class="modal-actions"><button type="button" class="btn btn-light" data-close="productDialog">Cancel</button><button class="btn btn-primary" type="submit">Save product</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="customerDialog" class="modal">
+    <form id="customerModalForm" method="dialog">
+      <div class="modal-head"><h3 id="customerModalTitle">Add customer</h3><button type="button" class="icon-btn" data-close="customerDialog">×</button></div>
+      <input type="hidden" id="editCustomerId">
+      <label>Customer name</label><input id="modalCustomerName" required>
+      <label>Mobile number (international format)</label><input id="modalCustomerPhone" placeholder="+919876543210" required>
+      <label>Email (optional)</label><input id="modalCustomerEmail" type="email">
+      <div class="consent-box"><label><input type="checkbox" id="waConsent"> Customer agrees to receive WhatsApp billing/payment updates</label><label><input type="checkbox" id="smsConsent"> Customer agrees to receive SMS billing/payment updates</label></div>
+      <p class="tiny muted">Only enable channels for which the customer has explicitly provided consent.</p>
+      <div class="modal-actions"><button type="button" class="btn btn-light" data-close="customerDialog">Cancel</button><button class="btn btn-primary" type="submit">Save customer</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="billDialog" class="modal invoice-modal"><div id="invoiceContent"></div><div class="modal-actions no-print"><button class="btn btn-light" data-close="billDialog">Close</button><button class="btn btn-primary" id="printInvoice">Print invoice</button></div></dialog>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

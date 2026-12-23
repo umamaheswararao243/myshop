@@ -1,0 +1,8 @@
+{
+  "database": { "rules": "database.rules.json" },
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "functions/**", "README.md", "*.zip"]
+  },
+  "functions": [{ "source": "functions", "codebase": "default" }]
+}
